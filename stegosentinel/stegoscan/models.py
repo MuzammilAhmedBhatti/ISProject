@@ -9,6 +9,7 @@ co-occurrences of the KV-filter residual at quantisation step 1).
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -74,6 +75,8 @@ class Detector:
         if X_val is not None:
             det.threshold = det._fpr_threshold(X_val, y_val, target_fpr)
             det.metadata["target_fpr"] = target_fpr
+            # Lower "SUSPICIOUS" band: twice the false-alarm budget of the STEGO verdict.
+            det.metadata["suspicious_threshold"] = det._fpr_threshold(X_val, y_val, 2 * target_fpr)
         return det
 
     def _fpr_threshold(self, X, y, target_fpr: float) -> float:
@@ -88,6 +91,10 @@ class Detector:
         return float(np.clip(p_clean[max(0, k)] + 1e-6, 0.05, 0.999))
 
     # ---------------------------------------------------------------- predict
+    @property
+    def suspicious_threshold(self) -> float:
+        return float(self.metadata.get("suspicious_threshold", 0.95 * self.threshold))
+
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         return self.clf.predict_proba(np.atleast_2d(X))[:, 1]
 
@@ -120,7 +127,16 @@ class Detector:
 
     @classmethod
     def load(cls, path: str | Path = DEFAULT_MODEL) -> "Detector":
-        b = joblib.load(path)
+        # The bundle wraps LightGBM boosters in scikit-learn classes. Loading it with an
+        # older scikit-learn (e.g. 1.7 on Python 3.10) warns, but the predictions were
+        # verified identical (see models/README.md), so that specific warning is muted.
+        with warnings.catch_warnings():
+            try:
+                from sklearn.exceptions import InconsistentVersionWarning
+                warnings.simplefilter("ignore", InconsistentVersionWarning)
+            except ImportError:
+                pass
+            b = joblib.load(path)
         if b.get("n_features") != len(feature_names()):
             raise ValueError("model was trained with a different feature set; retrain it")
         return cls(b["clf"], b["reg"], b["threshold"], b["trained_on"], b.get("metadata", {}))

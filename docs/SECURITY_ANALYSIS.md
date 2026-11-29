@@ -24,7 +24,7 @@ For scale: 0.05 bpp in a 256×256 gray image ≈ 410 bytes, and 0.4 bpp ≈ 3.3 
 |---|---|---|---|---|---|---|
 | seq @ 0.05 | 0.892 | 0.923 | 0.538 | 0.853 | **0.890** | 0.702 |
 | seq @ 0.1 | 0.971 | 0.981 | 0.568 | 0.943 | **0.970** | 0.848 |
-| seq @ 0.4 | 0.999 | 0.999 | 0.725 | 0.993 | **0.999** | 0.975 |
+| seq @ 0.4 | 0.999 | 0.999 | 0.725 | 0.998 | **0.999** | 0.975 |
 | random @ 0.05 | 0.902 | 0.906 | 0.521 | 0.834 | **0.899** | 0.793 |
 | random @ 0.1 | 0.982 | 0.982 | 0.543 | 0.942 | **0.980** | 0.909 |
 | random @ 0.4 | 0.999 | 1.000 | 0.696 | 0.998 | **1.000** | 0.987 |
@@ -46,7 +46,7 @@ For scale: 0.05 bpp in a 256×256 gray image ≈ 410 bytes, and 0.4 bpp ≈ 3.3 
   for LightGBM alone). The calibration transfers.
 * Rate estimate (LightGBM regressor): mean absolute error 0.02–0.05 bpp
   (0.08 for LSBM at 0.4 bpp).
-* Speed: **61 ms per 256×256 image** for the full pipeline in one process
+* Speed: **53 ms per 256×256 image** for the full pipeline in one process
   (hash + classical tests + features + model). Folder scans run in parallel.
 
 ![AUC vs payload](../results/figures/auc_vs_rate.png)
@@ -110,6 +110,46 @@ model flagged **12 %** of clean photos. Choosing it for a 5 % FPR budget cut
 false alarms by 3× and lowered recall only at the smallest payloads. For
 a DLP/forensic triage tool, false-alarm rate is the number users notice.
 
+### F7. The ML detector does not survive a change of photo source; RS does
+
+We scanned 24 real colour photos (Kodak set, 768×512, never used in training)
+and real StegoKit stego versions of each (`scripts/evaluate_realphotos.py`,
+full table in [`results/REALPHOTOS.md`](../results/REALPHOTOS.md)):
+
+| | ML trusted on colour | **default (domain guard: RS only)** |
+|---|---|---|
+| clean photos flagged STEGO | 88 % | **4 %** |
+| seq / random @ 0.2 bpp caught | 100 % / 100 % | **96 % / 100 %** |
+| seq / random @ 0.1 bpp caught | 100 % / 96 % | 54 % / 17 % (+38 % / 71 % SUSPICIOUS) |
+| LSB matching @ 0.2 bpp caught | 96 % (meaningless next to 88 % FPR) | 12 % (≈ chance) |
+
+The LightGBM model learned what *BOSSbase* noise looks like. Film grain and
+colour processing look like embedding to it, so it flags almost everything.
+This is the **cover-source mismatch** problem of steganalysis. RS analysis
+measures a physical property of LSB replacement and transfers unchanged.
+
+Consequence for the product: the scanner judges colour images by RS alone and
+says so in every result (`decision_basis`). The honest cost is that **LSB
+matching in colour photos goes undetected**. That is the attacker's best
+option against our tool, and the next thing to fix (colour training data).
+
+### F8. Testing found bugs the metrics did not
+
+End-to-end testing (fresh install, CLI edge cases, the demo script, a real
+browser driving the GUI, real photos) found problems that our unit tests and
+good AUC numbers did not show:
+
+* the RS quadratic returns 0 at ~100 % embedding (fixed with a saturation
+  fallback calibrated on clean training covers; RS AUC for seq@0.4 went 0.993 →
+  0.998);
+* an uncalibrated SUSPICIOUS band (0.6 × threshold) labelled 34 % of clean
+  images SUSPICIOUS or worse (now calibrated to 10 % FPR);
+* a 12 MP photo took 45 s to scan (now ~4 s via tiling and a single-pass chi-square);
+* the GUI hid its buttons until a password field was committed, and lost the
+  result after a download click;
+* tracebacks instead of messages for missing files, `.jpg` output and missing
+  PyTorch.
+
 ## 4. Threat model and security of StegoKit
 
 | asset / property | mechanism | holds against |
@@ -136,12 +176,12 @@ Known weaknesses (by design or scope):
 
 ## 5. Limitations of the evaluation
 
-* One cover source (BOSSbase, grayscale, resized). Real-world photos
-  (JPEG-origin, phone pipelines, colour) shift the clean distribution: expect
-  more false positives until the model is retrained on similar images. This is
-  the well-known *cover-source mismatch* problem.
-* The ML model was trained on grayscale planes. RGB images are scored per
-  channel, which is reasonable but not trained for colour correlations.
+* One training source (BOSSbase, grayscale, resized). Measured on real colour
+  photos the ML model is unusable (F7), so colour images are judged by RS only,
+  and LSB matching in colour photos is not detected. Grayscale photos from very
+  different sources (JPEG-origin, phone pipelines) may also raise false alarms.
+* The out-of-domain test uses only 24 photos (one source, Kodak film scans), so
+  its percentages are coarse (1 image = 4 %).
 * Stego training data uses random bits instead of AES output (statistically
   equivalent), with one payload rate per variant and rates fixed to 4 levels.
 * The CNN is small and trained briefly. Its threshold is uncalibrated.
@@ -164,3 +204,6 @@ Known weaknesses (by design or scope):
 6. **Engineering details matter in security tooling:** a fork-after-OpenMP
    deadlock silently hung the folder scanner. A forensic tool also needs
    hashes, integrity checks and reproducible reports, not just a model.
+7. **Test on images from somewhere else.** A detector with test AUC 0.97 flagged
+   88 % of clean photos from a different source. The simple, physics-based RS
+   test turned out to be the most robust tool we had.

@@ -47,13 +47,15 @@ def write_report(results: list[ScanResult], out_dir: str | Path, scanned: str,
         why = "<br>".join(html.escape(x) for x in r.reasons) or ("&mdash;" if not r.error
                                                                   else html.escape(r.error))
         expl = ", ".join(f"{html.escape(e['description'])} ({e['contribution']:+.2f})"
-                         for e in r.explanation[:3])
+                         for e in r.explanation[:3]) if r.decision_basis == "ml+rs" else "<i>ML not used</i>"
         rate = "" if r.estimated_rate is None else f"{r.estimated_rate:.3f}"
         size = "" if r.estimated_payload_bytes is None else f"{r.estimated_payload_bytes:,}"
         rows.append(
             f"<tr><td><b style='color:{c}'>{r.verdict}</b></td><td>{r.score:.3f}</td>"
             f"<td class=p>{html.escape(r.path)}</td><td>{r.width}&times;{r.height}&times;{r.channels}</td>"
-            f"<td>{'' if r.ml_probability is None else f'{r.ml_probability:.3f}'}</td>"
+            f"<td>{'' if r.ml_probability is None else f'{r.ml_probability:.3f}'}"
+            f"{'' if r.decision_basis == 'ml+rs' else ' <i>(not used)</i>'}</td>"
+            f"<td>{html.escape(r.decision_basis)}</td>"
             f"<td>{r.chi_square_p:.3f}</td><td>{r.rs_rate:.3f}</td><td>{rate}</td><td>{size}</td>"
             f"<td class=s>{why}</td><td class=s>{expl}</td>"
             f"<td class=h>{r.sha256[:16]}&hellip;</td></tr>")
@@ -79,10 +81,12 @@ th{{background:#f4f4f4}}.p{{word-break:break-all;max-width:260px}}.s{{font-size:
 <span class=k style="color:{_COLORS['SUSPICIOUS']}">Suspicious <b>{s.get('SUSPICIOUS', 0)}</b></span>
 <span class=k style="color:{_COLORS['CLEAN']}">Clean <b>{s.get('CLEAN', 0)}</b></span>
 <span class=k>Errors <b>{s.get('ERROR', 0)}</b></span><span class=k>Mean scan time <b>{s['mean_scan_ms']} ms</b></span></p>
-<table><tr><th>Verdict</th><th>Score</th><th>File</th><th>Size</th><th>ML p</th><th>&chi;&sup2; p</th>
+<table><tr><th>Verdict</th><th>Score</th><th>File</th><th>Size</th><th>ML p</th><th>Basis</th><th>&chi;&sup2; p</th>
 <th>RS rate</th><th>Est. rate (bpp)</th><th>Est. payload (B)</th><th>Why</th><th>Top ML evidence</th><th>SHA-256</th></tr>
 {''.join(rows)}</table>{q}
-<p style="color:#777;font-size:12px">Scores are probabilities from a statistical detector, not proof. Verify
+<p style="color:#777;font-size:12px">Basis <i>rs-only (out of domain)</i>: the ML model was trained on
+grayscale photos and is unreliable on colour images, so the verdict comes from RS analysis, which detects
+LSB replacement but not LSB matching.<br>Scores are probabilities from a statistical detector, not proof. Verify
 flagged files with extraction attempts or manual analysis before acting on them.</p>
 </body></html>"""
     hpath = out_dir / f"stegoscan_report_{stamp}.html"

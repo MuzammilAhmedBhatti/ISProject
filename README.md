@@ -41,12 +41,15 @@ versions. ROC-AUC (higher is better, 0.5 = guessing). Full tables in
 | 0.2  | 0.993 | 0.997 | 0.936 | 0.670 |
 | 0.4  | 0.999 | 1.000 | 0.972 | 0.722 |
 
-StegoScan (combined) AUC; false-positive rate on clean test images **4.4 %**; **61 ms** per image.
+StegoScan (combined) AUC; false-positive rate on clean test images **4.4 %**; **53 ms** per image.
 
 * **LSB replacement is caught almost perfectly**, even by classical RS analysis (no ML needed).
 * **LSB matching beats chi-square and RS completely** (AUC ≈ 0.5). Only trained detectors see it.
   The small CNN is the best LSBM detector (AUC 0.79 → 0.99).
 * **A detector that never saw LSB matching barely beats a coin flip on it**: the key red-vs-blue lesson.
+* **On real colour photos the ML model breaks** (it flagged 21/24 clean Kodak photos) while RS analysis
+  stays reliable. StegoScan therefore judges colour images by RS only: 4 % false alarms, 96–100 % of
+  LSB replacement at 0.2 bpp caught ([`results/REALPHOTOS.md`](results/REALPHOTOS.md)).
 
 ## Quick start
 
@@ -54,7 +57,7 @@ StegoScan (combined) AUC; false-positive rate on clean test images **4.4 %**; **
 git clone <this repo> && cd ISProject
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt                         # torch/streamlit are optional
-python -m pytest -q                                     # 34 tests, ~10 s
+python -m pytest -q                                     # 43 tests, ~10 s
 ```
 
 ### Hide and reveal (CLI)
@@ -95,6 +98,7 @@ python scripts/build_features.py --covers data/covers --n 6000      # 78k featur
 python scripts/train.py                                             # 2 LightGBM models
 python scripts/train_cnn.py --epochs 10                             # optional CNN
 python scripts/evaluate.py                                          # results/ tables + figures
+python scripts/evaluate_realphotos.py                               # real colour photos (Kodak)
 ```
 
 ## Documentation

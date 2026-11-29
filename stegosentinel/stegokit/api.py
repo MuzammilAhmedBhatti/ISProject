@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 
 from .. import crypto
-from ..imageio import Carrier, load_carrier, save_carrier
+from ..imageio import Carrier, check_output_path, load_carrier, save_carrier
 from .methods import (METHODS, bits_to_bytes, bytes_to_bits, embed_bits,
                       extract_bits, sample_order)
 
@@ -84,6 +84,7 @@ def hide_in_carrier(carrier: Carrier, data: bytes, passphrase: str, method: str 
 def hide(cover_path: str | Path, data: bytes, passphrase: str, out_path: str | Path,
          method: str = "lsbm", filename: str = "", *, kdf_id: int | None = None) -> HideResult:
     """Encrypt ``data`` and embed it into the image at ``cover_path``."""
+    check_output_path(out_path)          # fail fast, before the expensive KDF
     carrier = load_carrier(cover_path)
     stego, n_bits = hide_in_carrier(carrier, data, passphrase, method, filename, kdf_id=kdf_id)
     save_carrier(stego, out_path)

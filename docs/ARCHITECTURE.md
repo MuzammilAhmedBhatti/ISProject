@@ -70,6 +70,10 @@ packet = | ver 1B | kdf 1B | salt 16B | nonce 12B | AES-GCM( flags 1B | name_len
 | ML threshold at 5 % FPR | max balanced accuracy | the balanced-accuracy threshold flagged 12 % of clean photos |
 | Chi-square does not vote | equal vote | 33 % FPR measured on clean covers |
 | Spawn process pool | fork | fork + OpenMP deadlock observed |
+| SUSPICIOUS band at 10 % FPR | 0.6 × threshold | the guess labelled 34 % of clean test images SUSPICIOUS or worse |
+| Domain guard: colour → RS only | let ML vote everywhere | ML flagged 21/24 clean real colour photos; RS stayed reliable |
+| Tile grid for planes > 512² | whole-plane features | 12 MP scan: 45 s → 4 s, same calibrated regime (256×256) |
+| RS saturation fallback (scanner only) | plain quadratic | quadratic returns 0 at ~100 % embedding; features keep the plain version so the models stay valid |
 
 ## 5. Extending
 

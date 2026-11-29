@@ -55,14 +55,19 @@ def load_carrier(path: str | Path) -> Carrier:
     return Carrier(np.array(img, dtype=np.uint8), alpha, mode)
 
 
-def save_carrier(carrier: Carrier, path: str | Path) -> None:
+def check_output_path(path: str | Path) -> Path:
+    """Raise ValueError unless ``path`` has a lossless image extension."""
     path = Path(path)
     if path.suffix.lower() not in LOSSLESS_EXT:
         raise ValueError(
             f"refusing to save stego image as '{path.suffix}': use a lossless "
             f"format ({', '.join(sorted(LOSSLESS_EXT))}) or the payload is destroyed"
         )
-    carrier.to_image().save(path)
+    return path
+
+
+def save_carrier(carrier: Carrier, path: str | Path) -> None:
+    carrier.to_image().save(check_output_path(path))
 
 
 def load_gray(path: str | Path) -> np.ndarray:

@@ -46,6 +46,9 @@ def main():
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=2e-3,
                             weight_decay=1e-4)
     steps_per_epoch = len(covers) // a.batch
+    if steps_per_epoch == 0:
+        sys.exit(f"only {len(covers)} training covers - need at least --batch ({a.batch}); "
+                 f"use more covers or a smaller --batch")
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=2e-3, total_steps=a.epochs * steps_per_epoch)
     rng = np.random.default_rng(1)
     t0 = time.time()

@@ -89,13 +89,13 @@ def cmd_scan(a) -> int:
     from .stegoscan.report import summarise, write_report
     from .stegoscan.scanner import StegoScanner, quarantine
 
-    scanner = StegoScanner(a.model, use_cnn=a.cnn, threshold=a.threshold)
+    scanner = StegoScanner(a.model, use_cnn=a.cnn, threshold=a.threshold, trust_ml=a.trust_ml)
     if scanner.detector is None:
         print("warning: no ML model found - using classical tests only "
               "(run scripts/train.py to create models/lgbm_detector.joblib)", file=sys.stderr)
     target = Path(a.target)
     results = (scanner.scan_folder(target, workers=a.workers) if target.is_dir()
-               else [scanner.scan_image(target)])
+               else [scanner._safe_scan(target)])
     manifest = quarantine(results, a.quarantine, a.move, a.include_suspicious) if a.quarantine else []
 
     if a.json:
@@ -103,9 +103,12 @@ def cmd_scan(a) -> int:
     else:
         for r in sorted(results, key=lambda r: r.score, reverse=True):
             extra = f" est.rate={r.estimated_rate:.3f}" if r.estimated_rate is not None else ""
-            print(f"{r.verdict:<10} score={r.score:.3f}{extra}  {r.path}")
+            basis = "" if r.decision_basis == "ml+rs" else f" [{r.decision_basis}]"
+            print(f"{r.verdict:<10} score={r.score:.3f}{extra}{basis}  {r.path}")
             for why in r.reasons:
                 print(f"           - {why}")
+            if r.error:
+                print(f"           - {r.error}")
         print(json.dumps(summarise(results)))
     if not a.no_report:
         paths = write_report(results, a.report_dir, target, scanner.threshold, manifest)
@@ -148,6 +151,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--model", default=None, help="LightGBM bundle (default models/lgbm_detector.joblib)")
     s.add_argument("--cnn", action="store_true", help="also run the CNN detector (needs torch)")
     s.add_argument("--threshold", type=float, default=None)
+    s.add_argument("--trust-ml", action="store_true",
+                   help="let the ML model vote on colour images too (it was trained on grayscale; "
+                        "expect many false alarms on real colour photos)")
     s.add_argument("--quarantine", help="copy flagged images into this folder")
     s.add_argument("--move", action="store_true", help="move instead of copy when quarantining")
     s.add_argument("--include-suspicious", action="store_true")
@@ -164,7 +170,16 @@ def main(argv=None) -> int:
     if a.cmd == "scan" and a.model is None:
         from .stegoscan.models import DEFAULT_MODEL
         a.model = DEFAULT_MODEL
-    return a.func(a)
+    if a.cmd == "scan" and not Path(a.target).exists():
+        sys.exit(f"error: {a.target} does not exist")
+    try:
+        return a.func(a)
+    except (FileNotFoundError, IsADirectoryError, PermissionError) as e:
+        sys.exit(f"error: {e.strerror}: {e.filename}")
+    except (ValueError, OSError) as e:      # bad image, lossless check, PIL decode errors
+        sys.exit(f"error: {e}")
+    except KeyboardInterrupt:
+        sys.exit(130)
 
 
 if __name__ == "__main__":

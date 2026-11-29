@@ -13,10 +13,45 @@ file ──► SHA-256 (evidence hash)
      │                                  + regressor   │   est. rate, TreeSHAP top evidence
      └─► (optional) CNN per plane ────────────────────┘
 score = max(ML probability, RS override)
-verdict:  score ≥ t → STEGO   ·   score ≥ 0.6 t → SUSPICIOUS   ·   else CLEAN
+verdict:  score ≥ t → STEGO   ·   score ≥ s → SUSPICIOUS   ·   else CLEAN
 ```
 
-`t` is the model threshold (5 % FPR on validation); `--threshold` overrides it.
+`t` is the model threshold (5 % FPR on validation) and `s` the suspicious
+threshold (10 % FPR on validation). Both are stored in the model bundle.
+`--threshold` overrides `t`, and `s` moves with it.
+
+An earlier version used `s = 0.6 t`, an uncalibrated guess. Measured on clean
+test covers it labelled 34 % of them SUSPICIOUS or worse, so it was replaced.
+
+### Domain guard: colour images are judged by RS only
+
+The ML models were trained on **grayscale** BOSSbase photos. Tested on 24 real
+colour photos (Kodak set), the LightGBM model flagged **21 of 24 clean photos**.
+This is cover-source mismatch: film grain and colour processing look like
+"embedding noise" to a model that never saw them. RS analysis, which measures a
+property of LSB replacement itself, stayed reliable on the same photos.
+
+So for colour images (`in_domain = False`):
+
+* the verdict comes from **RS only**, mapped onto the same score scale
+  (RS 0.10 → suspicious threshold, RS 0.15 → STEGO threshold, RS 0.40 → 1.0);
+* the ML/CNN scores are still computed and shown, marked *not used*;
+* `decision_basis` in the JSON/HTML says `rs-only (out of domain)`;
+* `--trust-ml` (CLI) / `StegoScanner(trust_ml=True)` restores ML voting.
+
+Stated plainly: **LSB matching in colour photos is not detected** by the default
+decision, because none of our detectors is calibrated for it. Measured numbers:
+`results/REALPHOTOS.md`.
+
+### Large images: tile grid
+
+Whole-plane features on a 12-megapixel photo take ~10 s per colour plane.
+Planes larger than 512×512 are scored on a 4×4 grid of 256×256 tiles (the
+training size), with the first row at the top edge. Plane score =
+max(mean of all tiles, mean of the top-row tiles): averaging keeps the
+false-alarm rate near the calibrated value, and the top-row mean catches a
+sequential payload that only covers the start of the image. RS and chi-square
+still run on the full image. A 12 MP scan went from 45 s to about 4 s.
 
 ### Decision rules and their calibration
 
@@ -27,12 +62,15 @@ verdict:  score ≥ t → STEGO   ·   score ≥ 0.6 t → SUSPICIOUS   ·   els
 | RS evidence | RS rate > 0.15 | text only |
 | chi-square evidence | p > 0.99 | text only (too many false positives to vote) |
 | sequential evidence | prefix run ≥ 5 % *and* first prefix p > 0.99 | text only |
+| SUSPICIOUS band | ≈ model's `suspicious_threshold` | 10 % FPR on validation covers |
+| colour images | RS 0.10 / 0.15 → SUSPICIOUS / STEGO | BOSSbase clean 95th pct 0.09; Kodak clean 1/24 above 0.15 |
 
 ### Colour images
 
-The ML model was trained on grayscale planes. For RGB we score each channel
-separately and take the maximum. A payload spread over R, G and B raises the
-score in every channel.
+RS analysis runs on each channel and the rates are averaged. The ML score is
+still computed per channel (max over channels) and shown, but by default it
+does not vote (domain guard above). With `--trust-ml` it votes the same way it
+does on grayscale images.
 
 ## Folder scan
 
@@ -54,7 +92,8 @@ collide. The SHA-256 is re-computed after the copy and stored as
   threshold, summary counts, mean scan time, every result (all scores, reasons,
   evidence, hash), quarantine manifest.
 * `stegoscan_report_<UTC timestamp>.html`: self-contained page, sorted by score,
-  colour-coded verdicts, "why" column, top ML evidence, short hashes.
+  colour-coded verdicts, decision basis, "why" column, top ML evidence (only
+  when the ML voted), short hashes.
 
 ## Exit codes (CLI)
 

@@ -40,10 +40,9 @@ def get_scanner(use_cnn: bool):
     return StegoScanner(use_cnn=use_cnn)
 
 
-def _carrier_from_upload(upload):
-    with tempfile.NamedTemporaryFile(suffix=Path(upload.name).suffix, delete=False) as f:
-        f.write(upload.getvalue())
-    return load_carrier(f.name), f.name
+def _carrier(upload):
+    """Decode an uploaded image in memory (no temp files)."""
+    return load_carrier(io.BytesIO(upload.getvalue()))
 
 
 tab_hide, tab_reveal, tab_scan = st.tabs(["Hide", "Reveal", "Scan"])
@@ -65,12 +64,16 @@ with tab_hide:
             if f:
                 payload, name = f.getvalue(), f.name
         pw = st.text_input("Passphrase", type="password", key="pw_hide")
-    with c2:
-        if cover_up:
-            carrier, _ = _carrier_from_upload(cover_up)
-            cap = capacity_bytes(carrier, name)
-            st.image(carrier.to_image(), caption=f"{carrier.pixels.shape} - capacity ~{cap:,} bytes")
-            if payload is not None and pw and st.button("Hide", type="primary"):
+        # Always visible: Streamlit only commits a text field on Enter/blur, so a button that
+        # appears only after the passphrase is committed looks missing to the user.
+        if st.button("Hide", type="primary", key="btn_hide"):
+            st.session_state.pop("hide_result", None)
+            missing = [n for n, v in (("a cover image", cover_up), ("a message or file", payload),
+                                      ("a passphrase", pw)) if not v]
+            if missing:
+                st.warning("Please provide " + ", ".join(missing) + ".")
+            else:
+                carrier = _carrier(cover_up)
                 try:
                     stego, n_bits = hide_in_carrier(carrier, payload, pw, method, name)
                 except CapacityError as e:
@@ -79,31 +82,46 @@ with tab_hide:
                     buf = io.BytesIO()
                     stego.to_image().save(buf, "PNG")
                     diff = np.abs(stego.pixels.astype(int) - carrier.pixels.astype(int))
-                    st.success(f"Embedded {n_bits:,} bits ({n_bits / carrier.n_samples:.3f} bits/sample). "
-                               f"{(diff > 0).mean():.1%} of samples changed, max change {diff.max()}.")
-                    st.image(stego.to_image(), caption="Stego image (looks identical)")
-                    st.image((diff.reshape(diff.shape[:2] + (-1,)).max(-1) * 255).astype(np.uint8),
-                             caption="Changed samples (white) - amplified x255")
-                    st.download_button("Download stego PNG", buf.getvalue(),
-                                       file_name=Path(cover_up.name).stem + "_stego.png", mime="image/png")
+                    st.session_state["hide_result"] = {
+                        "png": buf.getvalue(), "name": Path(cover_up.name).stem + "_stego.png",
+                        "msg": f"Embedded {n_bits:,} bits ({n_bits / carrier.n_samples:.3f} bits/sample) "
+                               f"with '{method}'. {(diff > 0).mean():.1%} of samples changed, "
+                               f"max change {diff.max()}.",
+                        "diff": (diff.reshape(diff.shape[:2] + (-1,)).max(-1) * 255).astype(np.uint8)}
+    with c2:
+        if cover_up:
+            carrier = _carrier(cover_up)
+            st.image(carrier.to_image(), caption=f"{carrier.pixels.shape} - capacity "
+                                                 f"~{capacity_bytes(carrier, name):,} bytes")
+        res = st.session_state.get("hide_result")
+        if res:   # kept in session_state so it survives the rerun a download click causes
+            st.success(res["msg"])
+            st.image(res["png"], caption="Stego image (looks identical)")
+            st.image(res["diff"], caption="Changed samples (white) - amplified x255")
+            st.download_button("Download stego PNG", res["png"], file_name=res["name"], mime="image/png")
 
 with tab_reveal:
     up = st.file_uploader("Stego image", type=["png", "bmp", "tif", "tiff", "pgm"], key="stego")
     pw2 = st.text_input("Passphrase", type="password", key="pw_reveal")
-    if up and pw2 and st.button("Reveal", type="primary"):
-        carrier, _ = _carrier_from_upload(up)
-        try:
-            res = reveal_from_carrier(carrier, pw2)
-        except ExtractionError as e:
-            st.error(f"Extraction failed - {e}")
+    if st.button("Reveal", type="primary", key="btn_reveal"):
+        st.session_state.pop("reveal_result", None)
+        if not (up and pw2):
+            st.warning("Please provide a stego image and the passphrase.")
         else:
-            st.success(f"Integrity verified (AES-GCM). Method: {res.method}. "
-                       f"Recovered '{res.filename}' ({len(res.data):,} bytes).")
             try:
-                st.code(res.data.decode("utf-8")[:5000])
-            except UnicodeDecodeError:
-                pass
-            st.download_button("Download recovered file", res.data, file_name=Path(res.filename).name or "payload.bin")
+                st.session_state["reveal_result"] = reveal_from_carrier(_carrier(up), pw2)
+            except ExtractionError as e:
+                st.error(f"Extraction failed - {e}")
+    res = st.session_state.get("reveal_result")
+    if res:
+        st.success(f"Integrity verified (AES-GCM). Method: {res.method}. "
+                   f"Recovered '{res.filename}' ({len(res.data):,} bytes).")
+        try:
+            st.code(res.data.decode("utf-8")[:5000])
+        except UnicodeDecodeError:
+            st.caption("Binary file - use the download button.")
+        st.download_button("Download recovered file", res.data,
+                           file_name=Path(res.filename).name or "payload.bin")
 
 with tab_scan:
     use_cnn = st.checkbox("Also run CNN detector (slower, needs PyTorch)")
@@ -112,18 +130,33 @@ with tab_scan:
     scanner = get_scanner(use_cnn)
     if scanner.detector is None:
         st.warning("No trained ML model found (models/lgbm_detector.joblib) - classical tests only.")
+    tmpdir = Path(st.session_state.setdefault("scan_tmp", tempfile.mkdtemp(prefix="stegoscan_")))
     for up in ups or []:
-        _, path = _carrier_from_upload(up)
-        r = scanner.scan_image(path)
+        path = tmpdir / Path(up.name).name
+        path.write_bytes(up.getvalue())
+        try:
+            r = scanner.scan_image(path)
+        except Exception as e:  # corrupt upload: report, keep going
+            st.error(f"{up.name}: could not be scanned ({type(e).__name__}: {e})")
+            continue
         color = {"STEGO": "red", "SUSPICIOUS": "orange", "CLEAN": "green"}[r.verdict]
         st.subheader(f":{color}[{r.verdict}]  {up.name}  - score {r.score:.3f}")
+        if not r.in_domain:
+            st.info("Colour image: the ML model was trained on grayscale photos and is unreliable "
+                    "here, so this verdict comes from RS analysis only (detects LSB replacement, "
+                    "not LSB matching).")
         c1, c2, c3 = st.columns([1, 1, 1.3])
         c1.image(Image.open(path), caption=f"{r.width}x{r.height}x{r.channels}")
-        heat = scanner.suspicion_map(path, block=32)
-        c2.image((np.clip(heat / 0.5, 0, 1) * 255).astype(np.uint8), clamp=True,
-                 caption="Block RS map (bright = LSB replacement)", use_container_width=True)
+        # 64x64 blocks: smaller blocks make RS too noisy. Scale 0..1 = fraction of LSBs used.
+        heat = scanner.suspicion_map(path, block=64)
+        heat_img = Image.fromarray((np.clip(heat, 0, 1) * 255).astype(np.uint8))
+        scale = max(1, 256 // max(heat.shape))
+        heat_img = heat_img.resize((heat.shape[1] * scale, heat.shape[0] * scale), Image.NEAREST)
+        c2.image(heat_img, caption="RS rate per 64x64 block (white = every LSB replaced). "
+                                   "Shows LSB replacement only, not LSB matching.")
         with c3:
-            st.metric("ML p(stego)", "-" if r.ml_probability is None else f"{r.ml_probability:.3f}")
+            st.metric("ML p(stego)" + ("" if r.in_domain else " (not used)"),
+                      "-" if r.ml_probability is None else f"{r.ml_probability:.3f}")
             st.write(f"Chi-square p: **{r.chi_square_p:.3f}** | sequential length est.: "
                      f"**{r.seq_length_estimate:.0%}** | RS rate: **{r.rs_rate:.3f}**")
             if r.estimated_rate is not None:
@@ -133,7 +166,7 @@ with tab_scan:
                 st.write(f"CNN p(stego): **{r.cnn_probability:.3f}**")
             for why in r.reasons:
                 st.write(f"- {why}")
-            if r.explanation:
+            if r.explanation and r.in_domain:
                 st.caption("Top evidence (TreeSHAP contribution towards 'stego')")
                 st.table([{"evidence": e["description"], "contribution": e["contribution"]}
                           for e in r.explanation])

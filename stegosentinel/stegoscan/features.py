@@ -111,8 +111,10 @@ def scalar_features(plane: np.ndarray) -> np.ndarray:
     tot = even + odd
     m = tot > 0
     pair_diff = np.abs(even[m] - odd[m]) / tot[m] if m.any() else np.zeros(1)
-    rs = rs_estimate(plane)
-    rs_flip = rs_estimate(plane ^ 1)
+    # Plain RS quadratic (no saturation fallback): keeps the feature vector identical to
+    # the one the shipped models were trained on (CLAUDE.md invariant 4).
+    rs = rs_estimate(plane, saturation_fallback=False)
+    rs_flip = rs_estimate(plane ^ 1, saturation_fallback=False)
     lsb = plane & 1
     kv = correlate(plane.astype(np.float64), _KV, mode="reflect")
     return np.array([
