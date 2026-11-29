@@ -1,0 +1,562 @@
+{
+  "n_test_covers": 2000,
+  "thresholds": {
+    "LightGBM (all methods)": 0.9813768536449912,
+    "LightGBM (seq+random only)": 0.9853247731471173,
+    "Chi-square attack": 0.99,
+    "RS analysis": 0.15,
+    "StegoScan (combined)": 0.9813768536449912,
+    "CNN": 0.5
+  },
+  "conditions": {
+    "seq@0.05": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.7385,
+        "precision": 0.9281867145421903,
+        "recall": 0.517,
+        "f1": 0.6640976236351959,
+        "auc": 0.8923694999999998
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.795,
+        "precision": 0.933186490455213,
+        "recall": 0.6355,
+        "f1": 0.7560975609756098,
+        "auc": 0.922792
+      },
+      "Chi-square attack": {
+        "accuracy": 0.51125,
+        "precision": 0.6056338028169014,
+        "recall": 0.0645,
+        "f1": 0.11658382286488929,
+        "auc": 0.53786475
+      },
+      "RS analysis": {
+        "accuracy": 0.533,
+        "precision": 0.8,
+        "recall": 0.088,
+        "f1": 0.15855855855855855,
+        "auc": 0.8525572499999999
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.7385,
+        "precision": 0.9213780918727915,
+        "recall": 0.5215,
+        "f1": 0.6660280970625798,
+        "auc": 0.889561375
+      },
+      "CNN": {
+        "accuracy": 0.62275,
+        "precision": 0.714410480349345,
+        "recall": 0.409,
+        "f1": 0.5201907790143084,
+        "auc": 0.70236975
+      },
+      "rate_mae": 0.04386365989639702
+    },
+    "seq@0.1": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.90425,
+        "precision": 0.9549803038829487,
+        "recall": 0.8485,
+        "f1": 0.8985967699232195,
+        "auc": 0.97140925
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.9215,
+        "precision": 0.9512847965738758,
+        "recall": 0.8885,
+        "f1": 0.9188210961737332,
+        "auc": 0.9806985
+      },
+      "Chi-square attack": {
+        "accuracy": 0.518,
+        "precision": 0.65,
+        "recall": 0.078,
+        "f1": 0.1392857142857143,
+        "auc": 0.568076
+      },
+      "RS analysis": {
+        "accuracy": 0.66525,
+        "precision": 0.9412550066755674,
+        "recall": 0.3525,
+        "f1": 0.5129137868315751,
+        "auc": 0.94255475
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.904,
+        "precision": 0.9503901895206243,
+        "recall": 0.8525,
+        "f1": 0.8987875593041644,
+        "auc": 0.969741375
+      },
+      "CNN": {
+        "accuracy": 0.7635,
+        "precision": 0.8085480093676815,
+        "recall": 0.6905,
+        "f1": 0.7448759439050702,
+        "auc": 0.8478121249999999
+      },
+      "rate_mae": 0.038989542659215316
+    },
+    "seq@0.2": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.9595,
+        "precision": 0.95995995995996,
+        "recall": 0.959,
+        "f1": 0.959479739869935,
+        "auc": 0.99294125
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.96375,
+        "precision": 0.9553264604810997,
+        "recall": 0.973,
+        "f1": 0.964082239286599,
+        "auc": 0.995473
+      },
+      "Chi-square attack": {
+        "accuracy": 0.53925,
+        "precision": 0.7415384615384616,
+        "recall": 0.1205,
+        "f1": 0.20731182795698924,
+        "auc": 0.6239635
+      },
+      "RS analysis": {
+        "accuracy": 0.937,
+        "precision": 0.9760348583877996,
+        "recall": 0.896,
+        "f1": 0.9343065693430657,
+        "auc": 0.9849702500000002
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.9575,
+        "precision": 0.9556772908366534,
+        "recall": 0.9595,
+        "f1": 0.9575848303393214,
+        "auc": 0.992502125
+      },
+      "CNN": {
+        "accuracy": 0.8505,
+        "precision": 0.8409533073929961,
+        "recall": 0.8645,
+        "f1": 0.8525641025641025,
+        "auc": 0.9401605000000001
+      },
+      "rate_mae": 0.044953920396724655
+    },
+    "seq@0.4": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.977,
+        "precision": 0.9613152804642167,
+        "recall": 0.994,
+        "f1": 0.9773844641101278,
+        "auc": 0.9988085
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.97575,
+        "precision": 0.9563549160671463,
+        "recall": 0.997,
+        "f1": 0.9762545899632803,
+        "auc": 0.99927725
+      },
+      "Chi-square attack": {
+        "accuracy": 0.59125,
+        "precision": 0.8424015009380863,
+        "recall": 0.2245,
+        "f1": 0.3545203316225819,
+        "auc": 0.725055
+      },
+      "RS analysis": {
+        "accuracy": 0.98225,
+        "precision": 0.9781854238968766,
+        "recall": 0.9865,
+        "f1": 0.9823251182474484,
+        "auc": 0.9934436249999999
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.9755,
+        "precision": 0.9572115384615385,
+        "recall": 0.9955,
+        "f1": 0.9759803921568627,
+        "auc": 0.998930875
+      },
+      "CNN": {
+        "accuracy": 0.8905,
+        "precision": 0.8524368231046932,
+        "recall": 0.9445,
+        "f1": 0.8961100569259962,
+        "auc": 0.9745140000000001
+      },
+      "rate_mae": 0.03421923019947998
+    },
+    "random@0.05": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.73525,
+        "precision": 0.927338782924614,
+        "recall": 0.5105,
+        "f1": 0.6584972589487262,
+        "auc": 0.9018305000000001
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.74,
+        "precision": 0.9203152364273205,
+        "recall": 0.5255,
+        "f1": 0.6690006365372374,
+        "auc": 0.9062380000000001
+      },
+      "Chi-square attack": {
+        "accuracy": 0.50625,
+        "precision": 0.5647668393782384,
+        "recall": 0.0545,
+        "f1": 0.09940720474236206,
+        "auc": 0.5210655
+      },
+      "RS analysis": {
+        "accuracy": 0.51275,
+        "precision": 0.6834532374100719,
+        "recall": 0.0475,
+        "f1": 0.08882655446470314,
+        "auc": 0.8342459999999999
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.73475,
+        "precision": 0.9203222918531782,
+        "recall": 0.514,
+        "f1": 0.6596085980109079,
+        "auc": 0.8988244999999999
+      },
+      "CNN": {
+        "accuracy": 0.67925,
+        "precision": 0.7614879649890591,
+        "recall": 0.522,
+        "f1": 0.6194007712844853,
+        "auc": 0.79296725
+      },
+      "rate_mae": 0.04299017022851447
+    },
+    "random@0.1": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.9275,
+        "precision": 0.9572192513368984,
+        "recall": 0.895,
+        "f1": 0.9250645994832042,
+        "auc": 0.9819682499999999
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.9255,
+        "precision": 0.9516985138004246,
+        "recall": 0.8965,
+        "f1": 0.923274974253347,
+        "auc": 0.98196025
+      },
+      "Chi-square attack": {
+        "accuracy": 0.513,
+        "precision": 0.6181818181818182,
+        "recall": 0.068,
+        "f1": 0.12252252252252252,
+        "auc": 0.54339225
+      },
+      "RS analysis": {
+        "accuracy": 0.56725,
+        "precision": 0.876750700280112,
+        "recall": 0.1565,
+        "f1": 0.2655918540517607,
+        "auc": 0.942308125
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.92675,
+        "precision": 0.9527851458885942,
+        "recall": 0.898,
+        "f1": 0.9245817245817246,
+        "auc": 0.9803451249999999
+      },
+      "CNN": {
+        "accuracy": 0.81775,
+        "precision": 0.8301298701298702,
+        "recall": 0.799,
+        "f1": 0.8142675159235668,
+        "auc": 0.909390625
+      },
+      "rate_mae": 0.032509694473024514
+    },
+    "random@0.2": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.9715,
+        "precision": 0.9608993157380255,
+        "recall": 0.983,
+        "f1": 0.9718240237271379,
+        "auc": 0.99731875
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.97125,
+        "precision": 0.9559748427672956,
+        "recall": 0.988,
+        "f1": 0.9717236292107204,
+        "auc": 0.9976019999999999
+      },
+      "Chi-square attack": {
+        "accuracy": 0.52625,
+        "precision": 0.6923076923076923,
+        "recall": 0.0945,
+        "f1": 0.16630004399472062,
+        "auc": 0.5899665
+      },
+      "RS analysis": {
+        "accuracy": 0.97175,
+        "precision": 0.9777215189873417,
+        "recall": 0.9655,
+        "f1": 0.9715723270440252,
+        "auc": 0.9882326250000001
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.96975,
+        "precision": 0.9567331064657267,
+        "recall": 0.984,
+        "f1": 0.9701750061621888,
+        "auc": 0.997163125
+      },
+      "CNN": {
+        "accuracy": 0.889,
+        "precision": 0.8520361990950226,
+        "recall": 0.9415,
+        "f1": 0.8945368171021377,
+        "auc": 0.9685489999999999
+      },
+      "rate_mae": 0.025323627578221826
+    },
+    "random@0.4": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.97875,
+        "precision": 0.9614457831325302,
+        "recall": 0.9975,
+        "f1": 0.9791411042944785,
+        "auc": 0.9993935
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.97675,
+        "precision": 0.9564384873145045,
+        "recall": 0.999,
+        "f1": 0.9772560528246516,
+        "auc": 0.99960475
+      },
+      "Chi-square attack": {
+        "accuracy": 0.57675,
+        "precision": 0.8231578947368421,
+        "recall": 0.1955,
+        "f1": 0.31595959595959594,
+        "auc": 0.695942
+      },
+      "RS analysis": {
+        "accuracy": 0.98825,
+        "precision": 0.9784419402253797,
+        "recall": 0.9985,
+        "f1": 0.9883692155407078,
+        "auc": 0.997976875
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.97675,
+        "precision": 0.9573141486810551,
+        "recall": 0.998,
+        "f1": 0.977233782129743,
+        "auc": 0.999538125
+      },
+      "CNN": {
+        "accuracy": 0.91225,
+        "precision": 0.8580112896222318,
+        "recall": 0.988,
+        "f1": 0.918429003021148,
+        "auc": 0.9874815
+      },
+      "rate_mae": 0.02122215442457893
+    },
+    "lsbm@0.05": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.53375,
+        "precision": 0.7288135593220338,
+        "recall": 0.1075,
+        "f1": 0.18736383442265794,
+        "auc": 0.7379
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.51325,
+        "precision": 0.6127659574468085,
+        "recall": 0.072,
+        "f1": 0.12885906040268458,
+        "auc": 0.5754235000000001
+      },
+      "Chi-square attack": {
+        "accuracy": 0.50225,
+        "precision": 0.5254237288135594,
+        "recall": 0.0465,
+        "f1": 0.08543867707854846,
+        "auc": 0.5065505
+      },
+      "RS analysis": {
+        "accuracy": 0.50125,
+        "precision": 0.5268817204301075,
+        "recall": 0.0245,
+        "f1": 0.046822742474916385,
+        "auc": 0.514376625
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.53275,
+        "precision": 0.7119741100323624,
+        "recall": 0.11,
+        "f1": 0.19055868341273277,
+        "auc": 0.736539125
+      },
+      "CNN": {
+        "accuracy": 0.678,
+        "precision": 0.760614934114202,
+        "recall": 0.5195,
+        "f1": 0.6173499702911468,
+        "auc": 0.7943687500000001
+      },
+      "rate_mae": 0.04496551175227735
+    },
+    "lsbm@0.1": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.64375,
+        "precision": 0.891156462585034,
+        "recall": 0.3275,
+        "f1": 0.4789762340036563,
+        "auc": 0.8634712500000001
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.53525,
+        "precision": 0.718266253869969,
+        "recall": 0.116,
+        "f1": 0.19974171330176496,
+        "auc": 0.6202179999999999
+      },
+      "Chi-square attack": {
+        "accuracy": 0.5025,
+        "precision": 0.5280898876404494,
+        "recall": 0.047,
+        "f1": 0.08631772268135904,
+        "auc": 0.5133292500000001
+      },
+      "RS analysis": {
+        "accuracy": 0.5025,
+        "precision": 0.5510204081632653,
+        "recall": 0.027,
+        "f1": 0.05147759771210677,
+        "auc": 0.5201055
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.64225,
+        "precision": 0.8808567603748326,
+        "recall": 0.329,
+        "f1": 0.47906807426283216,
+        "auc": 0.860822
+      },
+      "CNN": {
+        "accuracy": 0.8165,
+        "precision": 0.8296875,
+        "recall": 0.7965,
+        "f1": 0.8127551020408164,
+        "auc": 0.9079300000000001
+      },
+      "rate_mae": 0.04026047327085072
+    },
+    "lsbm@0.2": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.802,
+        "precision": 0.9415204678362573,
+        "recall": 0.644,
+        "f1": 0.7648456057007126,
+        "auc": 0.9394257500000001
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.5625,
+        "precision": 0.7893518518518519,
+        "recall": 0.1705,
+        "f1": 0.28042763157894735,
+        "auc": 0.6696707500000001
+      },
+      "Chi-square attack": {
+        "accuracy": 0.5055,
+        "precision": 0.5578947368421052,
+        "recall": 0.053,
+        "f1": 0.09680365296803653,
+        "auc": 0.52841475
+      },
+      "RS analysis": {
+        "accuracy": 0.514,
+        "precision": 0.6944444444444444,
+        "recall": 0.05,
+        "f1": 0.09328358208955224,
+        "auc": 0.521520875
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.8,
+        "precision": 0.9354136429608128,
+        "recall": 0.6445,
+        "f1": 0.7631734754292481,
+        "auc": 0.93637025
+      },
+      "CNN": {
+        "accuracy": 0.89225,
+        "precision": 0.8529014844804319,
+        "recall": 0.948,
+        "f1": 0.8979398531849396,
+        "auc": 0.9695642500000001
+      },
+      "rate_mae": 0.04956698472575104
+    },
+    "lsbm@0.4": {
+      "LightGBM (all methods)": {
+        "accuracy": 0.89375,
+        "precision": 0.9538904899135446,
+        "recall": 0.8275,
+        "f1": 0.8862115127175368,
+        "auc": 0.97390275
+      },
+      "LightGBM (seq+random only)": {
+        "accuracy": 0.58975,
+        "precision": 0.8317929759704251,
+        "recall": 0.225,
+        "f1": 0.3541912632821724,
+        "auc": 0.72185275
+      },
+      "Chi-square attack": {
+        "accuracy": 0.509,
+        "precision": 0.5882352941176471,
+        "recall": 0.06,
+        "f1": 0.1088929219600726,
+        "auc": 0.55871475
+      },
+      "RS analysis": {
+        "accuracy": 0.52775,
+        "precision": 0.7788944723618091,
+        "recall": 0.0775,
+        "f1": 0.1409731696225557,
+        "auc": 0.528300125
+      },
+      "StegoScan (combined)": {
+        "accuracy": 0.8915,
+        "precision": 0.9489678899082569,
+        "recall": 0.8275,
+        "f1": 0.8840811965811965,
+        "auc": 0.971741375
+      },
+      "CNN": {
+        "accuracy": 0.91175,
+        "precision": 0.8578878748370273,
+        "recall": 0.987,
+        "f1": 0.9179260637061148,
+        "auc": 0.98771
+      },
+      "rate_mae": 0.08231820995103337
+    }
+  },
+  "false_positive_rate": {
+    "LightGBM (all methods)": 0.04,
+    "LightGBM (seq+random only)": 0.0455,
+    "Chi-square attack": 0.042,
+    "RS analysis": 0.022,
+    "StegoScan (combined)": 0.0445,
+    "CNN": 0.1635
+  },
+  "scan_ms_per_image_256x256": 61.0
+}
