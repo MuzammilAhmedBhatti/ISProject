@@ -149,10 +149,15 @@ with tab_scan:
         c1.image(Image.open(path), caption=f"{r.width}x{r.height}x{r.channels}")
         # 64x64 blocks: smaller blocks make RS too noisy. Scale 0..1 = fraction of LSBs used.
         heat = scanner.suspicion_map(path, block=64)
-        heat_img = Image.fromarray((np.clip(heat, 0, 1) * 255).astype(np.uint8))
+        # Heat colours (navy -> red -> yellow): white blocks would vanish into the page.
+        v = np.clip(heat, 0, 1)
+        stops = np.array([0.0, 0.5, 1.0])
+        rgb = np.stack([np.interp(v, stops, [20, 200, 250]), np.interp(v, stops, [33, 50, 220]),
+                        np.interp(v, stops, [61, 60, 80])], -1).astype(np.uint8)
+        heat_img = Image.fromarray(rgb)
         scale = max(1, 256 // max(heat.shape))
         heat_img = heat_img.resize((heat.shape[1] * scale, heat.shape[0] * scale), Image.NEAREST)
-        c2.image(heat_img, caption="RS rate per 64x64 block (white = every LSB replaced). "
+        c2.image(heat_img, caption="RS rate per 64x64 block (navy = clean, yellow = every LSB replaced). "
                                    "Shows LSB replacement only, not LSB matching.")
         with c3:
             st.metric("ML p(stego)" + ("" if r.in_domain else " (not used)"),
